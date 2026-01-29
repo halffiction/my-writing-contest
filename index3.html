@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>심야 백일장</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary-color: #3e4a3d; --accent-color: #d4a373; }
+        body { font-family: 'Nanum Myeongjo', serif; background: #faf3e0; color: #333; display: flex; flex-direction: column; align-items: center; padding: 40px 20px; }
+        .container { width: 100%; max-width: 500px; }
+        
+        /* 헤더 & 타이머 */
+        .header { text-align: center; margin-bottom: 30px; }
+        #timer { font-size: 1.5rem; color: #e63946; font-weight: bold; margin-top: 10px; }
+
+        /* 제시어 박스 */
+        .word-card { background: white; padding: 30px; border-radius: 2px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center; border: 1px solid #e0d8c3; margin-bottom: 20px; }
+        .word-card span { font-size: 0.9rem; color: #888; letter-spacing: 2px; }
+        .word-card h1 { font-size: 2.5rem; margin: 10px 0; color: var(--primary-color); }
+
+        /* 입력창 */
+        textarea { width: 100%; height: 150px; background: rgba(255,255,255,0.7); border: none; border-bottom: 2px solid var(--primary-color); padding: 15px; font-family: inherit; font-size: 1.1rem; line-height: 1.8; box-sizing: border-box; outline: none; transition: 0.3s; }
+        textarea:focus { background: white; }
+
+        /* 버튼 */
+        .btn-group { margin-top: 15px; display: flex; gap: 10px; }
+        button { flex: 1; padding: 15px; border: none; cursor: pointer; font-family: inherit; font-size: 1rem; transition: 0.3s; }
+        .btn-submit { background: var(--primary-color); color: white; }
+        .btn-submit:disabled { background: #ccc; }
+        .btn-refresh { background: var(--accent-color); color: white; }
+
+        /* 2. 저장된 글 목록 (카드 형태) */
+        .post-list { margin-top: 50px; }
+        .post-item { background: white; padding: 20px; margin-bottom: 20px; border-radius: 5px; position: relative; line-height: 1.6; border-left: 4px solid var(--accent-color); }
+        .post-item small { display: block; margin-top: 10px; color: #999; font-size: 0.8rem; }
+        .post-item .delete-btn { position: absolute; top: 10px; right: 10px; cursor: pointer; color: #ccc; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <p>단어를 품은 세 줄의 기록</p>
+        <div id="timer">남은 시간: 60초</div>
+    </div>
+
+    <div class="word-card">
+        <span>오늘의 시어</span>
+        <h1 id="targetWord">새벽</h1>
+    </div>
+    
+    <textarea id="userInput" placeholder="제시어를 포함해 3줄 이내로 적어주세요..."></textarea>
+    
+    <div class="btn-group">
+        <button class="btn-refresh" onclick="initGame()">단어 바꾸기</button>
+        <button class="btn-submit" id="submitBtn" onclick="submitPost()">제출하기</button>
+    </div>
+
+    <div class="post-list" id="postList">
+        </div>
+</div>
+
+<script>
+    const words = ["바다", "편지", "그림자", "여름", "창문", "기차", "거울", "숲"];
+    let timeLeft = 60;
+    let timerInterval;
+    let currentWord = "";
+
+    // 1. 초기화 & 타이머 기능
+    function initGame() {
+        clearInterval(timerInterval);
+        currentWord = words[Math.floor(Math.random() * words.length)];
+        document.getElementById('targetWord').innerText = currentWord;
+        document.getElementById('userInput').value = "";
+        document.getElementById('submitBtn').disabled = false;
+        
+        timeLeft = 60;
+        updateTimerDisplay();
+        
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateTimerDisplay();
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                document.getElementById('submitBtn').disabled = true;
+                alert("시간이 종료되었습니다! 단어를 다시 바꿔주세요.");
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        document.getElementById('timer').innerText = `남은 시간: ${timeLeft}초`;
+    }
+
+    // 2. 글 제출 및 데이터 로컬 저장
+    function submitPost() {
+        const text = document.getElementById('userInput').value.trim();
+        const lines = text.split('\n').filter(l => l !== "");
+
+        if (!text.includes(currentWord)) return alert(`'${currentWord}'(이)라는 단어가 꼭 들어가야 해요.`);
+        if (lines.length > 3) return alert("3줄까지만 작성할 수 있습니다.");
+        if (text === "") return alert("내용을 입력해주세요.");
+
+        const post = {
+            id: Date.now(),
+            word: currentWord,
+            content: text,
+            date: new Date().toLocaleString()
+        };
+
+        savePost(post);
+        renderPosts();
+        initGame(); // 제출 후 새 게임 시작
+    }
+
+    function savePost(post) {
+        const posts = JSON.parse(localStorage.getItem('myWriting') || '[]');
+        posts.unshift(post);
+        localStorage.setItem('myWriting', JSON.stringify(posts));
+    }
+
+    function deletePost(id) {
+        let posts = JSON.parse(localStorage.getItem('myWriting') || '[]');
+        posts = posts.filter(p => p.id !== id);
+        localStorage.setItem('myWriting', JSON.stringify(posts));
+        renderPosts();
+    }
+
+    // 3. 저장된 데이터 불러오기
+    function renderPosts() {
+        const posts = JSON.parse(localStorage.getItem('myWriting') || '[]');
+        const listEl = document.getElementById('postList');
+        listEl.innerHTML = posts.map(p => `
+            <div class="post-item">
+                <span class="delete-btn" onclick="deletePost(${p.id})">삭제</span>
+                <strong>#${p.word}</strong><br>
+                ${p.content.replace(/\n/g, '<br>')}
+                <small>${p.date}</small>
+            </div>
+        `).join('');
+    }
+
+    // 시작
+    initGame();
+    renderPosts();
+</script>
+
+</body>
+</html>
