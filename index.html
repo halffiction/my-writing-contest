@@ -5,37 +5,100 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>심야 백일장</title>
     <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        :root { --primary-color: #3e4a3d; --accent-color: #d4a373; }
-        body { font-family: 'Nanum Myeongjo', serif; background: #faf3e0; color: #333; display: flex; flex-direction: column; align-items: center; padding: 40px 20px; }
-        .container { width: 100%; max-width: 500px; }
-        
-        /* 헤더 & 타이머 */
-        .header { text-align: center; margin-bottom: 30px; }
-        #timer { font-size: 1.5rem; color: #e63946; font-weight: bold; margin-top: 10px; }
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
 
-        /* 제시어 박스 */
-        .word-card { background: white; padding: 30px; border-radius: 2px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center; border: 1px solid #e0d8c3; margin-bottom: 20px; }
-        .word-card span { font-size: 0.9rem; color: #888; letter-spacing: 2px; }
-        .word-card h1 { font-size: 2.5rem; margin: 10px 0; color: var(--primary-color); }
+<style>
+    :root { 
+        --primary-color: #2d3436; 
+        --accent-color: #a29bfe; 
+        --bg-color: #f9f9fb;
+    }
 
-        /* 입력창 */
-        textarea { width: 100%; height: 150px; background: rgba(255,255,255,0.7); border: none; border-bottom: 2px solid var(--primary-color); padding: 15px; font-family: inherit; font-size: 1.1rem; line-height: 1.8; box-sizing: border-box; outline: none; transition: 0.3s; }
-        textarea:focus { background: white; }
+    body { 
+        /* 가독성 핵심: 기본은 프리텐다드, 제목은 명조 */
+        font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif; 
+        background: var(--bg-color); 
+        color: #2d3436; 
+        line-height: 1.6;
+        /* 글자 깨짐 방지 최적화 */
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        display: flex; 
+        flex-direction: column; 
+        align-items: center; 
+        padding: 40px 20px; 
+    }
 
-        /* 버튼 */
-        .btn-group { margin-top: 15px; display: flex; gap: 10px; }
-        button { flex: 1; padding: 15px; border: none; cursor: pointer; font-family: inherit; font-size: 1rem; transition: 0.3s; }
-        .btn-submit { background: var(--primary-color); color: white; }
-        .btn-submit:disabled { background: #ccc; }
-        .btn-refresh { background: var(--accent-color); color: white; }
+    .container { width: 100%; max-width: 480px; }
 
-        /* 2. 저장된 글 목록 (카드 형태) */
-        .post-list { margin-top: 50px; }
-        .post-item { background: white; padding: 20px; margin-bottom: 20px; border-radius: 5px; position: relative; line-height: 1.6; border-left: 4px solid var(--accent-color); }
-        .post-item small { display: block; margin-top: 10px; color: #999; font-size: 0.8rem; }
-        .post-item .delete-btn { position: absolute; top: 10px; right: 10px; cursor: pointer; color: #ccc; font-size: 0.8rem; }
-    </style>
+    /* 타이머 & 헤더 */
+    .header p { font-size: 0.95rem; color: #636e72; letter-spacing: -0.02em; }
+    #timer { font-family: 'Pretendard'; font-weight: 700; color: #ff7675; }
+
+    /* 제시어 카드 - 여기엔 감성적인 명조체 적용 */
+    .word-card { 
+        background: white; 
+        padding: 40px 20px; 
+        border-radius: 20px; 
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03); 
+        text-align: center; 
+        margin-bottom: 25px; 
+    }
+    .word-card h1 { 
+        font-family: 'Nanum Myeongjo', serif; 
+        font-weight: 800; 
+        font-size: 3rem; 
+        margin: 10px 0; 
+        color: var(--primary-color);
+        word-break: keep-all;
+    }
+
+    /* 입력창 가독성 업그레이드 */
+    textarea { 
+        width: 100%; 
+        height: 180px; 
+        background: white; 
+        border: 1px solid #dfe6e9;
+        border-radius: 15px;
+        padding: 20px; 
+        font-family: 'Nanum Myeongjo', serif; /* 본문은 다시 감성 명조 */
+        font-size: 1.15rem; 
+        line-height: 1.9; 
+        box-sizing: border-box; 
+        outline: none; 
+        transition: all 0.3s;
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+    }
+    textarea:focus { border-color: var(--accent-color); box-shadow: 0 0 0 4px rgba(162, 155, 254, 0.1); }
+
+    /* 버튼 디자인 */
+    .btn-group { margin-top: 20px; display: flex; gap: 12px; }
+    button { 
+        flex: 1; 
+        padding: 16px; 
+        border-radius: 12px; 
+        border: none; 
+        cursor: pointer; 
+        font-family: 'Pretendard'; 
+        font-weight: 600; 
+        font-size: 1rem; 
+        transition: 0.2s; 
+    }
+    .btn-submit { background: var(--primary-color); color: white; }
+    .btn-submit:hover { transform: translateY(-2px); background: #000; }
+    .btn-refresh { background: #eee; color: #636e72; }
+
+    /* 게시글 카드 */
+    .post-item { 
+        background: white; 
+        padding: 25px; 
+        margin-bottom: 15px; 
+        border-radius: 15px; 
+        box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        font-family: 'Nanum Myeongjo', serif;
+    }
+</style>
 </head>
 <body>
 
@@ -148,3 +211,4 @@
 
 </body>
 </html>
+
